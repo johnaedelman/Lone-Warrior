@@ -7,8 +7,11 @@ using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(Collider))]
+[RequireComponent(typeof(Animator))]
+
 public class Player : MonoBehaviour
-{   
+{
+    
     [Header("Movement Settings")]
     [SerializeField] private float jumpForce = 5f;
     [SerializeField] private float moveSpeed = 6.5f;
@@ -19,10 +22,28 @@ public class Player : MonoBehaviour
     [SerializeField] private float checkRadius;
     [SerializeField] private float checkDistance;
 
+    [Header("Cooldown Settings")]
+    [SerializeField] private float dodgeCooldown = 1.5f;
+
+    [Header("Attack Settings")]
+    [SerializeField] private float swingArc = 300f;
+    [SerializeField] private float swingDuration = 0.2f;
+
+    
+    
+    private float lastDodgeTime = 0f;
+
     private Rigidbody playerRb;
     private Collider playerCollider;
     private InputSystem_Actions controls;
+    private Animator anim;
+    private GameObject swordCollider;
+    private static readonly int IsWalkingHash = Animator.StringToHash("isWalking");
     private float horizontalInput;
+
+    // Input flags
+    private bool jumpRequested = false;
+    private bool dodgeRequested = false;
 
     // Awake() is guaranteed to run before any script runs Start()
     void Awake()
@@ -30,6 +51,9 @@ public class Player : MonoBehaviour
         playerRb = GetComponent<Rigidbody>();
         playerCollider = GetComponent<Collider>();
         controls = new InputSystem_Actions();
+        anim = GetComponent<Animator>();
+        swordCollider = transform.Find("Sword").gameObject;
+        swordCollider.SetActive(false);
 
         Vector3 playerSize = playerCollider.bounds.size;
         checkRadius = playerSize.x / 2f;
@@ -47,14 +71,14 @@ public class Player : MonoBehaviour
     void OnEnable()
     {
         controls.Player.Jump.performed += OnJumpTriggered;
-        controls.Player.Move.performed += OnMoveTriggered;
+        controls.Player.Dodge.performed += OnDodgeTriggered;
         controls.Player.Enable();
     }
 
     void OnDisable()
     {
         controls.Player.Jump.performed -= OnJumpTriggered;
-        controls.Player.Move.performed -= OnMoveTriggered;
+        controls.Player.Dodge.performed -= OnDodgeTriggered;
         controls.Player.Disable();
     }
 
@@ -79,53 +103,110 @@ public class Player : MonoBehaviour
         Debug.Log(playerRb.linearVelocity.x);
         float currentSpeedX = Math.Abs(playerRb.linearVelocity.x);
         float nextSpeedX = currentSpeedX;
-        if (horizontalInput != 0)
+        float currentSignX = currentSpeedX == 0 ? 0 : currentSpeedX/playerRb.linearVelocity.x;
+
+        // Makes sure nothing weird happens with the Z-axis
+        Vector3 currentPos = transform.position;
+        transform.position = new Vector3(currentPos.x, currentPos.y, 0f);
+        // Ensure proper walking anim
+        if (currentSpeedX > 0)
         {
-            if (currentSpeedX != 0 && currentSpeedX/playerRb.linearVelocity.x != horizontalInput)
-                {
-                    nextSpeedX -= horizontalAccel * 2;
-                    nextSpeedX *= -1f;
-                }
-            else if (currentSpeedX + horizontalAccel <= moveSpeed)
-            {
-                nextSpeedX = currentSpeedX + horizontalAccel;
-            } else if (currentSpeedX <= moveSpeed && moveSpeed <= currentSpeedX + horizontalAccel)
-            {
-                nextSpeedX = moveSpeed; 
-            }
-            playerRb.linearVelocity = new Vector3(horizontalInput * nextSpeedX, playerRb.linearVelocity.y, playerRb.linearVelocity.z);
+            anim.SetBool(IsWalkingHash, true);
         }
         else
         {
-            if (currentSpeedX - horizontalAccel >= 0f)
-            {
-                nextSpeedX = currentSpeedX - horizontalAccel;
-            } else if (currentSpeedX >= 0f && 0f >= currentSpeedX - horizontalAccel)
-            {
-               nextSpeedX = 0f; 
-            }
-            // Get sign of velocity
-            if (currentSpeedX != 0f)
-            {
-                nextSpeedX *= currentSpeedX/playerRb.linearVelocity.x;
-            }
-            playerRb.linearVelocity = new Vector3(nextSpeedX, playerRb.linearVelocity.y, playerRb.linearVelocity.z);
+            anim.SetBool(IsWalkingHash, false);
         }
-      
+        if (currentSignX == -1f)
+        {
+            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+        else if (currentSignX == 1f)
+        {
+            transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+        }
+        // Ensure move speed is within proper bounds and decreases correctly
+        if (currentSpeedX > moveSpeed)
+        {   
+            nextSpeedX -= horizontalAccel;
+            playerRb.linearVelocity = new Vector3(currentSignX * nextSpeedX, playerRb.linearVelocity.y, 0f);
+        } else
+        {
+            if (horizontalInput != 0)
+            {
+                if (currentSpeedX != 0 && currentSpeedX/playerRb.linearVelocity.x != horizontalInput)
+                    {
+                        nextSpeedX -= horizontalAccel * 2;
+                        nextSpeedX *= -1f;
+                    }
+                else if (currentSpeedX + horizontalAccel <= moveSpeed)
+                {
+                    nextSpeedX = currentSpeedX + horizontalAccel;
+                } else if (currentSpeedX <= moveSpeed && moveSpeed <= currentSpeedX + horizontalAccel)
+                {
+                    nextSpeedX = moveSpeed; 
+                }
+                playerRb.linearVelocity = new Vector3(horizontalInput * nextSpeedX, playerRb.linearVelocity.y, 0f);
+            }
+            else
+            {
+                if (currentSpeedX - horizontalAccel >= 0f)
+                {
+                    nextSpeedX = currentSpeedX - horizontalAccel;
+                } else if (currentSpeedX >= 0f && 0f >= currentSpeedX - horizontalAccel)
+                {
+                nextSpeedX = 0f; 
+                }
+                // Get sign of velocity
+                if (currentSpeedX != 0f)
+                {
+                    nextSpeedX *= currentSpeedX/playerRb.linearVelocity.x;
+                }
+                playerRb.linearVelocity = new Vector3(nextSpeedX, playerRb.linearVelocity.y, 0f);
+            }
+        }
+        
+
+        // Input flag checking
+        if (jumpRequested)
+        {
+            if (IsGrounded())
+            {
+                playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, jumpForce, 0f);
+            }
+            jumpRequested = false;
+        }
+        if (dodgeRequested)
+        {
+            if (horizontalInput != 0 && Time.time >= lastDodgeTime + dodgeCooldown)
+            {
+                playerRb.linearVelocity = new Vector3(horizontalInput * moveSpeed * 3f, playerRb.linearVelocity.y, 0f);
+                lastDodgeTime = Time.time;
+            }
+            dodgeRequested = false;
+            
+        }
     }
 
     private void OnJumpTriggered(InputAction.CallbackContext ctx)
     {   
-        if (IsGrounded())
+        if (ctx.performed)
         {
-            playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, jumpForce, playerRb.linearVelocity.z);
+            jumpRequested = true;
         }
-        Debug.Log("hi");
     }
 
-    private void OnMoveTriggered(InputAction.CallbackContext ctx)
+    private void OnDodgeTriggered(InputAction.CallbackContext ctx)
     {
-        Debug.Log("starts killing people");
+        if (ctx.performed)
+        {
+            dodgeRequested = true;
+        }
+    }
+
+    private void OnAttackTriggered(InputAction.CallbackContext ctx)
+    {
+        
     }
 
     private bool IsGrounded()

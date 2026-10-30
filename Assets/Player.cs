@@ -48,12 +48,14 @@ public class Player : MonoBehaviour
     private GameObject swordCollider;
     private static readonly int IsWalkingHash = Animator.StringToHash("isWalking");
     private static readonly int IsLightAttackingHash = Animator.StringToHash("isLightAttacking");
+    private static readonly int IsHeavyAttackingHash = Animator.StringToHash("isHeavyAttacking");
     private float horizontalInput;
 
     // Input flags
     private bool jumpRequested = false;
     private bool dodgeRequested = false;
     private bool lightAttackRequested = false;
+    private bool heavyAttackRequested = false;
 
     // Awake() is guaranteed to run before any script runs Start()
     void Awake()
@@ -84,6 +86,7 @@ public class Player : MonoBehaviour
         controls.Player.Jump.performed += OnJumpTriggered;
         controls.Player.Dodge.performed += OnDodgeTriggered;
         controls.Player.Attack.performed += OnAttackTriggered;
+        controls.Player.HeavyAttack.performed += OnHeavyAttackTriggered;
         controls.Player.Enable();
     }
 
@@ -92,6 +95,7 @@ public class Player : MonoBehaviour
         controls.Player.Jump.performed -= OnJumpTriggered;
         controls.Player.Dodge.performed -= OnDodgeTriggered;
         controls.Player.Attack.performed -= OnAttackTriggered;
+        controls.Player.HeavyAttack.performed -= OnHeavyAttackTriggered;
         controls.Player.Disable();
     }
 
@@ -133,14 +137,18 @@ public class Player : MonoBehaviour
             swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
             swordCollider.transform.localPosition = new Vector3(0.7f, 0.4f, 0f);
         }
-        if (currentSignX == -1f)
+        if (!isAttacking)
         {
-            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            if (currentSignX == -1f)
+            {
+                transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            }
+            else if (currentSignX == 1f)
+            {
+                transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            }
         }
-        else if (currentSignX == 1f)
-        {
-            transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-        }
+        
         // Ensure move speed is within proper bounds and decreases correctly
         if (currentSpeedX > moveSpeed)
         {   
@@ -206,10 +214,19 @@ public class Player : MonoBehaviour
         {
             if (!isAttacking)
             {
-                StartCoroutine(LightAttack());
+                // Attack(light = true)
+                StartCoroutine(Attack(true));
 
             }
             lightAttackRequested = false;
+        }
+        if (heavyAttackRequested)
+        {
+            if (!isAttacking)
+            {
+                StartCoroutine(Attack(false));
+            }
+            heavyAttackRequested = false;
         }
     }
 
@@ -231,21 +248,63 @@ public class Player : MonoBehaviour
 
     private void OnAttackTriggered(InputAction.CallbackContext ctx)
     {
-        lightAttackRequested = true;
+        if (ctx.performed)
+        {
+            lightAttackRequested = true;
+
+        }
     }
 
-    IEnumerator LightAttack()
+    private void OnHeavyAttackTriggered(InputAction.CallbackContext ctx)
     {
-        
-        
+        if (ctx.performed)
+        {
+            heavyAttackRequested = true;
+        }
+    }
+
+    IEnumerator Attack(bool isLight)
+    {
+        // Get mouse pos to ensure attack is facing the right way
+        Vector3 mouseScreenPos = Mouse.current.position.ReadValue();
+        mouseScreenPos.z = Mathf.Abs(Camera.main.transform.position.z);
+        Vector3 mouseGamePos = Camera.main.ScreenToWorldPoint(mouseScreenPos);
+        if (mouseGamePos.x > transform.position.x)
+        {
+            transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+        }
+        else
+        {
+            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+        }
+
+        float currentAttackDuration = swingDuration;
         isAttacking = true;
-        anim.SetBool(IsLightAttackingHash, true);
+        playerRb.useGravity = false;
+        if (playerRb.linearVelocity.y > 0f)
+        {
+            playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, 0.5f, 0f);
+        }
+        else
+        {
+            playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, -0.5f, 0f);
+
+        }
+        if (isLight)
+        {
+            anim.SetBool(IsLightAttackingHash, true);
+        }
+        else
+        {
+            anim.SetBool(IsHeavyAttackingHash, true);
+            currentAttackDuration *= 2;
+        }
+        
+        // Ensures the sword is in the proper position to begin swinging
         swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
         swordCollider.transform.localPosition = new Vector3(0.7f, 0.4f, 0f);
 
-        swordTrail.transform.parent = swordCollider.transform;
-        swordTrail.transform.localPosition = new Vector3(0f, 3.86f, 0f);
-        swordTrail.transform.localRotation = Quaternion.identity;
         swordTrail.Clear();
         swordTrail.emitting = true;
         float oldMoveSpeed = moveSpeed;
@@ -254,22 +313,31 @@ public class Player : MonoBehaviour
         float startAngle = swordAngle;
         float endAngle = swordAngle - swingArc;
         float elapsed = 0f;
-        while (elapsed < swingDuration)
+
+        while (elapsed < currentAttackDuration)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed/swingDuration;
+            float t = elapsed/currentAttackDuration;
+            // Do linear interpolation to figure out where to rotate the sword on each frame
             float currentAngle = Mathf.Lerp(startAngle, endAngle, t);
             swordCollider.transform.localRotation = Quaternion.Euler(0, 0, currentAngle);
             yield return null;
         }
+
         swordTrail.emitting = false;
         swordTrail.Clear();
-        //Transform parent = swordTrail.transform.parent;
-        swordTrail.transform.parent = null;
-        swordCollider.transform.localRotation = Quaternion.Euler(0, 0, startAngle);
-        anim.SetBool(IsLightAttackingHash, false);
+        if (isLight)
+        {
+            anim.SetBool(IsLightAttackingHash, false);
+        }
+        else
+        {
+            anim.SetBool(IsHeavyAttackingHash, false);
+            
+        }
         moveSpeed = oldMoveSpeed;
         isAttacking = false;
+        playerRb.useGravity = true;
         //swordCollider.SetActive(false);
     }
 

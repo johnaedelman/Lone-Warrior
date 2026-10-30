@@ -82,6 +82,9 @@ MonoBehaviour:
   checkDistance: 0.2
   dodgeCooldown: 1.5
   swingArc: 120
+  swingDuration: 0.2
+  swordAngle: 330
+  swordTrail: {fileID: 1061838995396063984}
 --- !u!54 &4224673472381937918
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -156,7 +159,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 18786e199cc25b84da1c81c2decdf544, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -191,6 +194,73 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1001 &4329129835447904202
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 188162373310928262}
+    m_Modifications:
+    - target: {fileID: 4467056692753826794, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_Name
+      value: TrailTip
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.86
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.9659258
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.25881916
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+--- !u!96 &1061838995396063984 stripped
+TrailRenderer:
+  m_CorrespondingSourceObject: {fileID: 3650238239540221242, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+  m_PrefabInstance: {fileID: 4329129835447904202}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8184093882755264818 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5586599478837237496, guid: b8502426a9e26d641aea5c0fc35a281b, type: 3}
+  m_PrefabInstance: {fileID: 4329129835447904202}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6909860748816637911
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -201,11 +271,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.1
+      value: 0.7
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalPosition.z
@@ -213,7 +283,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.17364809
+      value: -0.9659258
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalRotation.x
@@ -225,7 +295,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.9848078
+      value: 0.25881916
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -237,7 +307,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 200
+      value: 330
       objectReference: {fileID: 0}
     - target: {fileID: 7201801552253847733, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       propertyPath: m_Name
@@ -245,7 +315,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6735341135422261841, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8184093882755264818}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7201801552253847733, guid: aefdacd9d8d0de34282f521adce0cd48, type: 3}
       insertIndex: -1

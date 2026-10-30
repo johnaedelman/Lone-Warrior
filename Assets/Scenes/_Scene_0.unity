@@ -644,26 +644,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 188162373310928262, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.17364809
-      objectReference: {fileID: 0}
-    - target: {fileID: 188162373310928262, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 188162373310928262, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 188162373310928262, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.9848078
-      objectReference: {fileID: 0}
-    - target: {fileID: 188162373310928262, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 200
-      objectReference: {fileID: 0}
     - target: {fileID: 2021432820446809285, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -707,6 +687,22 @@ PrefabInstance:
     - target: {fileID: 8003066182071658118, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184093882755264818, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184093882755264818, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184093882755264818, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184093882755264818, guid: 7f4442e8623028143ba15126b47b7035, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

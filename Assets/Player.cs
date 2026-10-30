@@ -1,8 +1,13 @@
 using System;
+using System.Collections;
 using System.IO;
+using System.Runtime.CompilerServices;
+using NUnit.Framework;
+using Unity.VisualScripting;
 using UnityEditor.Callbacks;
 using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
+using UnityEngine.Animations;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -28,10 +33,13 @@ public class Player : MonoBehaviour
     [Header("Attack Settings")]
     [SerializeField] private float swingArc = 300f;
     [SerializeField] private float swingDuration = 0.2f;
+    [SerializeField] private float swordAngle = 330f;
+    [SerializeField] private TrailRenderer swordTrail;
 
     
     
     private float lastDodgeTime = 0f;
+    private bool isAttacking;
 
     private Rigidbody playerRb;
     private Collider playerCollider;
@@ -39,11 +47,13 @@ public class Player : MonoBehaviour
     private Animator anim;
     private GameObject swordCollider;
     private static readonly int IsWalkingHash = Animator.StringToHash("isWalking");
+    private static readonly int IsLightAttackingHash = Animator.StringToHash("isLightAttacking");
     private float horizontalInput;
 
     // Input flags
     private bool jumpRequested = false;
     private bool dodgeRequested = false;
+    private bool lightAttackRequested = false;
 
     // Awake() is guaranteed to run before any script runs Start()
     void Awake()
@@ -53,8 +63,9 @@ public class Player : MonoBehaviour
         controls = new InputSystem_Actions();
         anim = GetComponent<Animator>();
         swordCollider = transform.Find("Sword").gameObject;
-        swordCollider.SetActive(false);
-
+        Debug.Log(swordCollider.transform.position);
+        //swordCollider.SetActive(false);
+        swordTrail.emitting = false;
         Vector3 playerSize = playerCollider.bounds.size;
         checkRadius = playerSize.x / 2f;
         checkDistance = playerSize.y / 1.8f;
@@ -72,6 +83,7 @@ public class Player : MonoBehaviour
     {
         controls.Player.Jump.performed += OnJumpTriggered;
         controls.Player.Dodge.performed += OnDodgeTriggered;
+        controls.Player.Attack.performed += OnAttackTriggered;
         controls.Player.Enable();
     }
 
@@ -79,6 +91,7 @@ public class Player : MonoBehaviour
     {
         controls.Player.Jump.performed -= OnJumpTriggered;
         controls.Player.Dodge.performed -= OnDodgeTriggered;
+        controls.Player.Attack.performed -= OnAttackTriggered;
         controls.Player.Disable();
     }
 
@@ -100,7 +113,6 @@ public class Player : MonoBehaviour
 
     void FixedUpdate()
     {
-        Debug.Log(playerRb.linearVelocity.x);
         float currentSpeedX = Math.Abs(playerRb.linearVelocity.x);
         float nextSpeedX = currentSpeedX;
         float currentSignX = currentSpeedX == 0 ? 0 : currentSpeedX/playerRb.linearVelocity.x;
@@ -109,13 +121,17 @@ public class Player : MonoBehaviour
         Vector3 currentPos = transform.position;
         transform.position = new Vector3(currentPos.x, currentPos.y, 0f);
         // Ensure proper walking anim
-        if (currentSpeedX > 0)
+        if (currentSpeedX > 0 && !isAttacking)
         {
             anim.SetBool(IsWalkingHash, true);
+            swordCollider.transform.localRotation = Quaternion.Euler(0f, 180f, 200f);
+            swordCollider.transform.localPosition = new Vector3(0f, 0f, 0f);
         }
         else
         {
             anim.SetBool(IsWalkingHash, false);
+            swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
+            swordCollider.transform.localPosition = new Vector3(0.7f, 0.4f, 0f);
         }
         if (currentSignX == -1f)
         {
@@ -186,6 +202,15 @@ public class Player : MonoBehaviour
             dodgeRequested = false;
             
         }
+        if (lightAttackRequested)
+        {
+            if (!isAttacking)
+            {
+                StartCoroutine(LightAttack());
+
+            }
+            lightAttackRequested = false;
+        }
     }
 
     private void OnJumpTriggered(InputAction.CallbackContext ctx)
@@ -206,7 +231,46 @@ public class Player : MonoBehaviour
 
     private void OnAttackTriggered(InputAction.CallbackContext ctx)
     {
+        lightAttackRequested = true;
+    }
+
+    IEnumerator LightAttack()
+    {
         
+        
+        isAttacking = true;
+        anim.SetBool(IsLightAttackingHash, true);
+        swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
+        swordCollider.transform.localPosition = new Vector3(0.7f, 0.4f, 0f);
+
+        swordTrail.transform.parent = swordCollider.transform;
+        swordTrail.transform.localPosition = new Vector3(0f, 3.86f, 0f);
+        swordTrail.transform.localRotation = Quaternion.identity;
+        swordTrail.Clear();
+        swordTrail.emitting = true;
+        float oldMoveSpeed = moveSpeed;
+        moveSpeed = 1f;
+        swordCollider.SetActive(true);
+        float startAngle = swordAngle;
+        float endAngle = swordAngle - swingArc;
+        float elapsed = 0f;
+        while (elapsed < swingDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed/swingDuration;
+            float currentAngle = Mathf.Lerp(startAngle, endAngle, t);
+            swordCollider.transform.localRotation = Quaternion.Euler(0, 0, currentAngle);
+            yield return null;
+        }
+        swordTrail.emitting = false;
+        swordTrail.Clear();
+        //Transform parent = swordTrail.transform.parent;
+        swordTrail.transform.parent = null;
+        swordCollider.transform.localRotation = Quaternion.Euler(0, 0, startAngle);
+        anim.SetBool(IsLightAttackingHash, false);
+        moveSpeed = oldMoveSpeed;
+        isAttacking = false;
+        //swordCollider.SetActive(false);
     }
 
     private bool IsGrounded()

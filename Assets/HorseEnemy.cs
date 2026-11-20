@@ -46,10 +46,7 @@ public class HorseEnemy : Enemy
             transform.rotation = Quaternion.Euler(0f, 0f, 0f);
         }
         anim.SetBool(IsJumpingHash, true);
-        yield return new WaitForSeconds(0.05f);
-        
-        
-        yield return new WaitForSeconds(0.05f);
+        yield return new WaitForSeconds(0.1f);
         rb.linearVelocity = new Vector3(horizontalMoveSpeed * direction, 8f, 0f);
         anim.SetBool(IsJumpingHash, false);
         waitingToJump = true;

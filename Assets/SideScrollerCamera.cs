@@ -11,6 +11,11 @@ public class SideScrollerCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        if (Scoreboard.gameSession.endScreen == true)
+        {
+            transform.position = new Vector3(0f, 0f, -10f);
+            return;
+        }
 
         if (target == null)
         {
@@ -22,5 +27,6 @@ public class SideScrollerCamera : MonoBehaviour
 
         Vector3 targetPosition = new Vector3(cameraX, transform.position.y, transform.position.z);
         transform.position = targetPosition;
+        
     }
 }

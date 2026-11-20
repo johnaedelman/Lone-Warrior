@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using NUnit.Framework;
+using NUnit.Framework.Internal;
 using Unity.VisualScripting;
 using UnityEditor.Callbacks;
 using UnityEditor.ShaderGraph.Internal;
@@ -27,6 +28,8 @@ public class Player : MonoBehaviour
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private float checkRadius;
     [SerializeField] private float checkDistance;
+    [SerializeField] protected DamagePopup damagePopupPrefab;
+
 
     [Header("Cooldown Settings")]
     [SerializeField] private float dodgeCooldown = 1.5f;
@@ -36,6 +39,9 @@ public class Player : MonoBehaviour
     [SerializeField] private float swingDuration = 0.2f;
     [SerializeField] private float swordAngle = 330f;
     [SerializeField] private TrailRenderer swordTrail;
+    [SerializeField] private int health;
+    [SerializeField] private Healthbar healthbar;
+    [SerializeField] private GameObject healthbarObject;
 
     
     
@@ -46,10 +52,13 @@ public class Player : MonoBehaviour
     private Queue<string> attackQueue = new Queue<string>();
 
     private Rigidbody playerRb;
+    private int swordLayer;
+    private int enemyLayer;
     private Collider playerCollider;
     private InputSystem_Actions controls;
     private Animator anim;
     private GameObject swordCollider;
+    private Rigidbody swordRb;
     private static readonly int IsWalkingHash = Animator.StringToHash("isWalking");
     private static readonly int IsLightAttackingHash = Animator.StringToHash("isLightAttacking");
     private static readonly int IsHeavyAttackingHash = Animator.StringToHash("isHeavyAttacking");
@@ -69,7 +78,7 @@ public class Player : MonoBehaviour
         controls = new InputSystem_Actions();
         anim = GetComponent<Animator>();
         swordCollider = transform.Find("Sword").gameObject;
-        Debug.Log(swordCollider.transform.position);
+        swordRb = GetComponentInChildren<Rigidbody>();
         //swordCollider.SetActive(false);
         swordTrail.emitting = false;
         Vector3 playerSize = playerCollider.bounds.size;
@@ -81,7 +90,9 @@ public class Player : MonoBehaviour
 
     void Start()
     {
-        
+        swordLayer = LayerMask.NameToLayer("Sword");
+        enemyLayer = LayerMask.NameToLayer("Enemy");
+        Physics.IgnoreLayerCollision(swordLayer, enemyLayer, true);
     }
 
     // OnEnable() runs every time the object is enabled instead of just once like Start()
@@ -241,6 +252,24 @@ public class Player : MonoBehaviour
             heavyAttackRequested = false;
         }
     }
+    public virtual void TakeDamage(int dmg, Vector3 hitPos)
+    {
+        healthbar.TakeDamage(dmg);
+        health -= dmg;
+        DamagePopup popup = Instantiate(damagePopupPrefab, hitPos + Vector3.up * 0.5f, Quaternion.identity);
+        popup.SetDamage(dmg);
+        if (health <= 0){
+            ObliterateSelf();
+        }
+    }
+
+    public virtual void ObliterateSelf()
+    {
+        gameObject.SetActive(false);
+        healthbarObject.SetActive(false);
+        Camera.main.transform.position = new Vector3(0f, 0f, -10f);
+        Scoreboard.gameSession.gameOver();
+    }
 
     private void OnJumpTriggered(InputAction.CallbackContext ctx)
     {   
@@ -290,8 +319,11 @@ public class Player : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
         }
+        swordCollider.GetComponent<Sword>().BeginAttack();
 
         float currentAttackDuration = swingDuration;
+        // Prevent the sword from colliding with enemies unless the player is attacking
+        Physics.IgnoreLayerCollision(swordLayer, enemyLayer, false);
         isAttacking = true;
         playerRb.useGravity = false;
         if (playerRb.linearVelocity.y > 0f)
@@ -307,11 +339,13 @@ public class Player : MonoBehaviour
         {
             attackQueue.Enqueue("light");
             anim.SetBool(IsLightAttackingHash, true);
+            swordCollider.GetComponent<Sword>().damage = 10;
         }
         else
         {
             attackQueue.Enqueue("heavy");
             anim.SetBool(IsHeavyAttackingHash, true);
+            swordCollider.GetComponent<Sword>().damage = 25;
             currentAttackDuration *= 2;
         }
         if (attackQueue.Count > 8)
@@ -356,7 +390,9 @@ public class Player : MonoBehaviour
         moveSpeed = oldMoveSpeed;
         isAttacking = false;
         playerRb.useGravity = true;
-        swordCollider.SetActive(false);
+        swordCollider.GetComponent<Sword>().EndAttack();
+        Physics.IgnoreLayerCollision(swordLayer, enemyLayer, true);
+        //swordCollider.SetActive(false);
     }
 
     private bool IsGrounded()

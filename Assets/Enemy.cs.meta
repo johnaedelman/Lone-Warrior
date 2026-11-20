@@ -1,2 +1,12 @@
 fileFormatVersion: 2
 guid: 9eaeaca3c34811c4faf76cc88c1f3fc9
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - damagePopupPrefab: {fileID: 6002923272159564991, guid: 22b21ce1e2f0a214cbb98848750ceb75, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

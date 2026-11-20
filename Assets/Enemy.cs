@@ -6,6 +6,7 @@ using UnityEngine;
 public abstract class Enemy : MonoBehaviour
 {
     [SerializeField] protected LayerMask groundLayer;
+    [SerializeField] protected DamagePopup damagePopupPrefab;
     protected float health;
     protected float horizontalMoveSpeed;
     protected float contactDamage;
@@ -15,6 +16,7 @@ public abstract class Enemy : MonoBehaviour
     protected Collider collider;
     protected Animator anim;
 
+
     protected virtual void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
@@ -23,10 +25,12 @@ public abstract class Enemy : MonoBehaviour
         anim = GetComponent<Animator>();
     }
 
-    public virtual void TakeDamage(float dmg)
+    public virtual void TakeDamage(int dmg, Vector3 hitPos, int sign)
     {
+        rb.linearVelocity = new Vector3(sign * 4f, rb.linearVelocity.y, rb.linearVelocity.z);
         health -= dmg;
-        Debug.Log(health);
+        DamagePopup popup = Instantiate(damagePopupPrefab, hitPos + Vector3.up * 0.5f, Quaternion.identity);
+        popup.SetDamage(dmg);
         if (health <= 0){
             ObliterateSelf();
         }

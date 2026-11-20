@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using NUnit.Framework;
@@ -18,7 +19,7 @@ public class Player : MonoBehaviour
 {
     
     [Header("Movement Settings")]
-    [SerializeField] private float jumpForce = 5f;
+    [SerializeField] private float jumpForce = 6f;
     [SerializeField] private float moveSpeed = 6.5f;
     [SerializeField] private float horizontalAccel = 0.6f;
     
@@ -39,7 +40,10 @@ public class Player : MonoBehaviour
     
     
     private float lastDodgeTime = 0f;
+    private bool canDoubleJump = false;
     private bool isAttacking;
+    // Keep track of the most recent attacks (for combos)
+    private Queue<string> attackQueue = new Queue<string>();
 
     private Rigidbody playerRb;
     private Collider playerCollider;
@@ -117,6 +121,10 @@ public class Player : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsGrounded())
+        {
+            canDoubleJump = true;
+        }
         float currentSpeedX = Math.Abs(playerRb.linearVelocity.x);
         float nextSpeedX = currentSpeedX;
         float currentSignX = currentSpeedX == 0 ? 0 : currentSpeedX/playerRb.linearVelocity.x;
@@ -194,9 +202,13 @@ public class Player : MonoBehaviour
         // Input flag checking
         if (jumpRequested)
         {
-            if (IsGrounded())
+            if (IsGrounded() || canDoubleJump)
             {
                 playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, jumpForce, 0f);
+                if (canDoubleJump)
+                {
+                    canDoubleJump = false;
+                }
             }
             jumpRequested = false;
         }
@@ -293,12 +305,18 @@ public class Player : MonoBehaviour
         }
         if (isLight)
         {
+            attackQueue.Enqueue("light");
             anim.SetBool(IsLightAttackingHash, true);
         }
         else
         {
+            attackQueue.Enqueue("heavy");
             anim.SetBool(IsHeavyAttackingHash, true);
             currentAttackDuration *= 2;
+        }
+        if (attackQueue.Count > 8)
+        {
+            attackQueue.Dequeue();
         }
         
         // Ensures the sword is in the proper position to begin swinging
@@ -338,7 +356,7 @@ public class Player : MonoBehaviour
         moveSpeed = oldMoveSpeed;
         isAttacking = false;
         playerRb.useGravity = true;
-        //swordCollider.SetActive(false);
+        swordCollider.SetActive(false);
     }
 
     private bool IsGrounded()

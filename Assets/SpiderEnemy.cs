@@ -5,9 +5,10 @@ public class SpiderEnemy : Enemy
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        health = 100f;
+        health = 60f;
         contactDamage = 5f;
         horizontalMoveSpeed = 3f;
+        knockback = 8f;
     }
 
     // Update is called once per frame

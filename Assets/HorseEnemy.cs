@@ -15,6 +15,7 @@ public class HorseEnemy : Enemy
     {
         health = 100f;
         contactDamage = 10f;
+        knockback = 8f;
         horizontalMoveSpeed = 7f;
     }
 

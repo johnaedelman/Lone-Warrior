@@ -1,22 +1,22 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.SocialPlatforms.Impl;
 
 public class Sword : MonoBehaviour
 {
     public int damage = 10;
     private bool isAttacking = false;
+    private bool lightAttack = false;
     [SerializeField] private BoxCollider selfCollider;
 
     private HashSet<Enemy> hitEnemies = new();
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-     public void BeginAttack()
+
+     public void BeginAttack(bool isLight)
     {
         hitEnemies.Clear();
         isAttacking = true;
+        lightAttack = isLight;
     }
 
     public void EndAttack()
@@ -42,12 +42,14 @@ public class Sword : MonoBehaviour
 
             if (enemy != null && hitEnemies.Add(enemy))
             {
+                // Add 10 to score for each enemy hit by attack
+                Scoreboard.gameSession.totalScore += 10;
                 int sign = 1;
                 if (enemy.transform.position.x < selfCollider.transform.position.x)
                 {
                     sign = -1;
                 }
-                enemy.TakeDamage(damage, collider.ClosestPoint(center), sign);
+                enemy.TakeDamage(damage, collider.ClosestPoint(center), sign, lightAttack);
             }
         }
     }

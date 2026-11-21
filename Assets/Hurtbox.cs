@@ -14,7 +14,8 @@ public class ContactDamage : MonoBehaviour
 
         Player player = other.GetComponentInParent<Player>();
 
-        if (player == null)
+        // Don't register damage to the player if the enemy touches the player's sword
+        if (player == null || other.gameObject.layer == 9)
             return;
 
         player.TakeDamage(damage, player.transform.position);

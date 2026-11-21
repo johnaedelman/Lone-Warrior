@@ -42,6 +42,7 @@ public class Player : MonoBehaviour
     [SerializeField] private int health;
     [SerializeField] private Healthbar healthbar;
     [SerializeField] private GameObject healthbarObject;
+    [SerializeField] private GameObject scoreCounterObject;
 
     
     
@@ -62,6 +63,7 @@ public class Player : MonoBehaviour
     private static readonly int IsWalkingHash = Animator.StringToHash("isWalking");
     private static readonly int IsLightAttackingHash = Animator.StringToHash("isLightAttacking");
     private static readonly int IsHeavyAttackingHash = Animator.StringToHash("isHeavyAttacking");
+    private static readonly int IsFallingHash = Animator.StringToHash("isFalling");
     private float horizontalInput;
 
     // Input flags
@@ -128,13 +130,25 @@ public class Player : MonoBehaviour
             horizontalInput = -1f;
         }
         
+        
     }
 
     void FixedUpdate()
     {
-        if (IsGrounded())
+        bool grounded = IsGrounded();
+        if (grounded)
         {
             canDoubleJump = true;
+            anim.SetBool(IsFallingHash, false);
+            swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
+            swordCollider.transform.localPosition = new Vector3(0.7f, 0.4f, 0f);
+        } else if (!isAttacking)
+        {
+            anim.SetBool(IsFallingHash, true);
+            swordCollider.transform.localRotation = Quaternion.Euler(0f, 180f, 200f);
+            swordCollider.transform.localPosition = new Vector3(0f, 0f, 0f);
+            
+            
         }
         float currentSpeedX = Math.Abs(playerRb.linearVelocity.x);
         float nextSpeedX = currentSpeedX;
@@ -144,13 +158,13 @@ public class Player : MonoBehaviour
         Vector3 currentPos = transform.position;
         transform.position = new Vector3(currentPos.x, currentPos.y, 0f);
         // Ensure proper walking anim
-        if (currentSpeedX > 0 && !isAttacking)
+        if (currentSpeedX > 0 && !isAttacking && grounded)
         {
             anim.SetBool(IsWalkingHash, true);
             swordCollider.transform.localRotation = Quaternion.Euler(0f, 180f, 200f);
             swordCollider.transform.localPosition = new Vector3(0f, 0f, 0f);
         }
-        else
+        else if (!anim.GetBool(IsFallingHash))
         {
             anim.SetBool(IsWalkingHash, false);
             swordCollider.transform.localRotation = Quaternion.Euler(0f, 0f, 330f);
@@ -213,8 +227,9 @@ public class Player : MonoBehaviour
         // Input flag checking
         if (jumpRequested)
         {
-            if (IsGrounded() || canDoubleJump)
+            if (grounded || canDoubleJump)
             {
+                anim.SetTrigger("jump");
                 playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, jumpForce, 0f);
                 if (canDoubleJump)
                 {
@@ -227,8 +242,10 @@ public class Player : MonoBehaviour
         {
             if (horizontalInput != 0 && Time.time >= lastDodgeTime + dodgeCooldown)
             {
+                anim.SetTrigger("dodge");
                 playerRb.linearVelocity = new Vector3(horizontalInput * moveSpeed * 3f, playerRb.linearVelocity.y, 0f);
                 lastDodgeTime = Time.time;
+                
             }
             dodgeRequested = false;
             
@@ -267,6 +284,7 @@ public class Player : MonoBehaviour
     {
         gameObject.SetActive(false);
         healthbarObject.SetActive(false);
+        scoreCounterObject.SetActive(false);
         Camera.main.transform.position = new Vector3(0f, 0f, -10f);
         Scoreboard.gameSession.gameOver();
     }
@@ -319,7 +337,7 @@ public class Player : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, 180f, 0f);
 
         }
-        swordCollider.GetComponent<Sword>().BeginAttack();
+        swordCollider.GetComponent<Sword>().BeginAttack(isLight);
 
         float currentAttackDuration = swingDuration;
         // Prevent the sword from colliding with enemies unless the player is attacking
@@ -335,11 +353,14 @@ public class Player : MonoBehaviour
             playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, -0.5f, 0f);
 
         }
+        float oldMoveSpeed = moveSpeed;
+        
         if (isLight)
         {
             attackQueue.Enqueue("light");
             anim.SetBool(IsLightAttackingHash, true);
-            swordCollider.GetComponent<Sword>().damage = 10;
+            swordCollider.GetComponent<Sword>().damage = 15;
+            moveSpeed = 1f;
         }
         else
         {
@@ -347,6 +368,7 @@ public class Player : MonoBehaviour
             anim.SetBool(IsHeavyAttackingHash, true);
             swordCollider.GetComponent<Sword>().damage = 25;
             currentAttackDuration *= 2;
+            moveSpeed = 0.2f;
         }
         if (attackQueue.Count > 8)
         {
@@ -359,8 +381,7 @@ public class Player : MonoBehaviour
 
         swordTrail.Clear();
         swordTrail.emitting = true;
-        float oldMoveSpeed = moveSpeed;
-        moveSpeed = 1f;
+        
         swordCollider.SetActive(true);
         float startAngle = swordAngle;
         float endAngle = swordAngle - swingArc;

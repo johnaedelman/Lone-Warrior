@@ -25,7 +25,7 @@ public class EnemyHitSoundMgr : MonoBehaviour
 
     public void PlayDeathSound()
     {
-        if (!audioSource.isPlaying)
+        if (!GameObject.Find("Enemy Death Sound"))
         {
             GameObject soundObject = new GameObject("Enemy Death Sound");
             AudioSource source = soundObject.AddComponent<AudioSource>();
@@ -33,5 +33,6 @@ public class EnemyHitSoundMgr : MonoBehaviour
             source.Play();
             Destroy(soundObject, deathSound.length);
         }
+            
     }
 }

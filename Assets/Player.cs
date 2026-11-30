@@ -1,15 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Runtime.CompilerServices;
-using NUnit.Framework;
-using NUnit.Framework.Internal;
-using Unity.VisualScripting;
-using UnityEditor.Callbacks;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]

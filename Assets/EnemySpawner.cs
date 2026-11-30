@@ -16,7 +16,7 @@ public class EnemySpawner : Enemy
 
     void Start()
     {
-        spawnerCount += 1;
+        spawnerCount = numSpawners;
         health = 200f;
         contactDamage = 0f;
         horizontalMoveSpeed = 0f;
@@ -28,6 +28,7 @@ public class EnemySpawner : Enemy
         spawnEnemyWeighted(enemyWeights);
     }
 
+    // Prefer spawning spiders over horses since the horses are beefier
     private void spawnEnemyWeighted(List<float> weights)
     {
         int choice = Random.Range(0, 100);
@@ -45,7 +46,6 @@ public class EnemySpawner : Enemy
         Debug.Log("Failed to spawn enemy");
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (Time.time - lastSpawn > spawnDelay && Scoreboard.gameSession.enemyCount < enemyLimit)

@@ -1,7 +1,4 @@
 using System.Collections;
-using Unity.Burst.Intrinsics;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class HorseEnemy : Enemy

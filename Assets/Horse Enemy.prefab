@@ -172,6 +172,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b41466e34c43fb449916e10f9359bdb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HorseEnemy
+  audioSource: {fileID: 0}
+  enemyDeathSoundBite: {fileID: 8300000, guid: f28390e34931f8a40afbedc2038058b0, type: 3}
+  enemyHitSoundBite: {fileID: 8300000, guid: 3a5c90baa2cddb0429f0204d07febba8, type: 3}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64

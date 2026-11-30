@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 
+[RequireComponent(typeof(Animator))]
 public class Scoreboard : MonoBehaviour
 {
     public static Scoreboard gameSession;
@@ -12,7 +13,9 @@ public class Scoreboard : MonoBehaviour
     public int enemyKills;
     public int damageDealt;
     public float timeAlive;
+    public int enemyCount;
     public bool endScreen = false;
+    private Animator anim;
     
 
     private void Awake()
@@ -20,10 +23,16 @@ public class Scoreboard : MonoBehaviour
         timeAlive = Time.time;
         spriteRenderer.enabled = false; 
         gameSession = this;
+        anim = GetComponent<Animator>();
     }
 
-    public void gameOver()
-    {
+    public void gameOver(bool win)
+    {   
+        if (win)
+        {
+            anim.SetTrigger("victory");
+            totalScore += 10000;
+        }
         endScreen = true;
         spriteRenderer.enabled = true;
         timeAlive = Time.time - timeAlive;
@@ -52,5 +61,5 @@ public class Scoreboard : MonoBehaviour
         timeRect.anchoredPosition = new Vector2(115f, -258f);
         
     }
-    
+
 }

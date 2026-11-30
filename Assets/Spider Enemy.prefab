@@ -76,6 +76,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -6826005797342416433, guid: b3a68fcde29243a448ad4c80e29cf311, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 438601610341657759, guid: b3a68fcde29243a448ad4c80e29cf311, type: 3}
       propertyPath: m_Controller
       value: 
@@ -184,6 +188,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abdc5f68321aecc4daa94c62c403c1b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiderEnemy
+  audioSource: {fileID: 0}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64

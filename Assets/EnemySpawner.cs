@@ -5,11 +5,13 @@ public class EnemySpawner : Enemy
 {
     [SerializeField] List<Enemy> enemies = new();
     [SerializeField] float spawnDelay = 10f;
+    [SerializeField] private AudioClip enemyDeathSoundBite;
     [SerializeField] int numSpawners = 5;
+    [SerializeField] int enemyLimit = 40;
     private float originalSpawnDelay;
     private float originalHealth;
     private float lastSpawn = 0f;
-    static int spawnerCount;
+    public static int spawnerCount;
     private List<float> enemyWeights;
 
     void Start()
@@ -33,6 +35,7 @@ public class EnemySpawner : Enemy
         for (int i = 0; i < weights.Count; i++)
         {
             if (choice < current + (weights[i] * 100)){
+                Scoreboard.gameSession.enemyCount += 1;
                 Instantiate(enemies[i], transform.position, Quaternion.identity);
                 lastSpawn = Time.time;
                 return;
@@ -45,7 +48,7 @@ public class EnemySpawner : Enemy
     // Update is called once per frame
     void Update()
     {
-        if (Time.time - lastSpawn > spawnDelay)
+        if (Time.time - lastSpawn > spawnDelay && Scoreboard.gameSession.enemyCount < enemyLimit)
         {
             spawnEnemyWeighted(enemyWeights);
         }
@@ -60,7 +63,11 @@ public class EnemySpawner : Enemy
         Scoreboard.gameSession.enemyKills += 1;
         Scoreboard.gameSession.totalScore += 150;
         spawnerCount -= 1;
-        Debug.Log(spawnerCount);
+        GameObject soundObject = new GameObject("Enemy Death Sound");
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.clip = enemyDeathSoundBite;
+        source.Play();
+        Destroy(soundObject, enemyDeathSoundBite.length);
         Destroy(gameObject);
     }
 }

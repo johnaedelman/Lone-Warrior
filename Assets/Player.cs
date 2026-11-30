@@ -15,6 +15,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(Collider))]
 [RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(AudioSource))]
 
 public class Player : MonoBehaviour
 {
@@ -33,6 +34,7 @@ public class Player : MonoBehaviour
 
     [Header("Cooldown Settings")]
     [SerializeField] private float dodgeCooldown = 1.5f;
+    
 
     [Header("Attack Settings")]
     [SerializeField] private float swingArc = 300f;
@@ -45,7 +47,14 @@ public class Player : MonoBehaviour
     [SerializeField] private GameObject scoreCounterObject;
 
     
-    
+    [Header("Audio Settings")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private List<AudioClip> lightAttackSoundBites;
+    [SerializeField] private List<AudioClip> heavyAttackSoundBites;
+    [SerializeField] private AudioClip playerDeathSoundBite;
+    [SerializeField] private AudioClip playerDodgeSoundBite;
+    [SerializeField] private AudioClip playerWinSoundBite;
+
     private float lastDodgeTime = 0f;
     private bool canDoubleJump = false;
     private bool isAttacking;
@@ -77,6 +86,7 @@ public class Player : MonoBehaviour
     {
         playerRb = GetComponent<Rigidbody>();
         playerCollider = GetComponent<Collider>();
+        audioSource = GetComponent<AudioSource>();
         controls = new InputSystem_Actions();
         anim = GetComponent<Animator>();
         swordCollider = transform.Find("Sword").gameObject;
@@ -128,6 +138,12 @@ public class Player : MonoBehaviour
         } else if (horizontalInput < 0f)
         {
             horizontalInput = -1f;
+        }
+        if (Scoreboard.gameSession.enemyCount == 0 && EnemySpawner.spawnerCount == 0 && !Scoreboard.gameSession.endScreen)
+        {
+            // Player has won the game
+            ObliterateSelf(true);
+            Scoreboard.gameSession.gameOver(true);
         }
         
         
@@ -243,6 +259,8 @@ public class Player : MonoBehaviour
             if (horizontalInput != 0 && Time.time >= lastDodgeTime + dodgeCooldown)
             {
                 anim.SetTrigger("dodge");
+                audioSource.clip = playerDodgeSoundBite;
+                audioSource.PlayOneShot(audioSource.clip);
                 playerRb.linearVelocity = new Vector3(horizontalInput * moveSpeed * 3f, playerRb.linearVelocity.y, 0f);
                 lastDodgeTime = Time.time;
                 
@@ -276,17 +294,33 @@ public class Player : MonoBehaviour
         DamagePopup popup = Instantiate(damagePopupPrefab, hitPos + Vector3.up * 0.5f, Quaternion.identity);
         popup.SetDamage(dmg);
         if (health <= 0){
-            ObliterateSelf();
+            ObliterateSelf(false);
         }
+        EnemyHitSoundMgr.Instance.PlayHitSound();
     }
 
-    public virtual void ObliterateSelf()
+    public virtual void ObliterateSelf(bool win)
     {
+        GameObject soundObject = new GameObject("Player Death Sound");
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        if (!win)
+        {
+            source.clip = playerDeathSoundBite;
+        }
+        else
+        {
+            source.clip = playerWinSoundBite;
+        }
         gameObject.SetActive(false);
+        source.Play();
+        Destroy(soundObject, playerDeathSoundBite.length);
         healthbarObject.SetActive(false);
         scoreCounterObject.SetActive(false);
         Camera.main.transform.position = new Vector3(0f, 0f, -10f);
-        Scoreboard.gameSession.gameOver();
+        if (!win)
+        {
+            Scoreboard.gameSession.gameOver(false);
+        }
     }
 
     private void OnJumpTriggered(InputAction.CallbackContext ctx)
@@ -357,6 +391,8 @@ public class Player : MonoBehaviour
         
         if (isLight)
         {
+            audioSource.clip = lightAttackSoundBites[UnityEngine.Random.Range(0, lightAttackSoundBites.Count)];
+            audioSource.PlayOneShot(audioSource.clip);
             attackQueue.Enqueue("light");
             anim.SetBool(IsLightAttackingHash, true);
             swordCollider.GetComponent<Sword>().damage = 15;
@@ -364,6 +400,8 @@ public class Player : MonoBehaviour
         }
         else
         {
+            audioSource.clip = heavyAttackSoundBites[UnityEngine.Random.Range(0, heavyAttackSoundBites.Count)];
+            audioSource.PlayOneShot(audioSource.clip);
             attackQueue.Enqueue("heavy");
             anim.SetBool(IsHeavyAttackingHash, true);
             swordCollider.GetComponent<Sword>().damage = 25;

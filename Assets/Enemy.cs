@@ -1,6 +1,6 @@
+using System.Diagnostics;
 using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
-
 [RequireComponent(typeof(Collider))]
 [RequireComponent(typeof(Animator))]
 public abstract class Enemy : MonoBehaviour
@@ -44,12 +44,18 @@ public abstract class Enemy : MonoBehaviour
         if (health <= 0){
             ObliterateSelf();
         }
+        else
+        {
+            EnemyHitSoundMgr.Instance.PlayHitSound();
+        }
     }
 
     public virtual void ObliterateSelf()
     {
         Scoreboard.gameSession.enemyKills += 1;
         Scoreboard.gameSession.totalScore += 50;
+        Scoreboard.gameSession.enemyCount -= 1;
+        EnemyHitSoundMgr.Instance.PlayDeathSound();
         Destroy(gameObject);
     }
 
